@@ -9,16 +9,29 @@ import React from 'react';
 import { EuiSpacer, useEuiFontSize, useEuiTheme } from '@elastic/eui';
 import { css } from '@emotion/react';
 import { i18n } from '@kbn/i18n';
+import { useLoader } from './loaders/use_loader';
 import { useCustomPanelShimmer } from './loaders/use_custom_panel_shimmer';
 import { MotionLoader } from './loaders/motion_loader';
 import { ShimmeringText } from './shimmering_text';
 
 const GENERATING_LOADER_SIZE = 16;
+const DOT_MORPH_LOGO_SIZE = 24;
 
-export const CustomContentGeneratingPrompt = () => {
+export interface CustomContentGeneratingPromptProps {
+  /** False once generation has finished and a dot morph should gather into the logo. */
+  isLoading?: boolean;
+  /** Called once that gather has finished. */
+  onSettled?: () => void;
+}
+
+export const CustomContentGeneratingPrompt = ({
+  isLoading = true,
+  onSettled,
+}: CustomContentGeneratingPromptProps) => {
   const { euiTheme } = useEuiTheme();
   const statusFontSize = useEuiFontSize('s');
   const shimmer = useCustomPanelShimmer();
+  const isDotMorph = useLoader('customPanel') === 'dotMorph';
   const title = i18n.translate('xpack.customContent.generating.title', {
     defaultMessage: 'Generating your panel...',
   });
@@ -41,7 +54,14 @@ export const CustomContentGeneratingPrompt = () => {
       role="status"
       aria-live="polite"
     >
-      <MotionLoader scenario="customPanel" size={GENERATING_LOADER_SIZE} decorative />
+      <MotionLoader
+        scenario="customPanel"
+        size={isDotMorph ? DOT_MORPH_LOGO_SIZE : GENERATING_LOADER_SIZE}
+        loadingSize={isDotMorph ? GENERATING_LOADER_SIZE : undefined}
+        isLoading={isDotMorph ? isLoading : undefined}
+        onSettled={isDotMorph ? onSettled : undefined}
+        decorative
+      />
       <EuiSpacer size="s" />
       <span
         css={css`
@@ -49,7 +69,7 @@ export const CustomContentGeneratingPrompt = () => {
           color: ${euiTheme.colors.textDisabled};
         `}
       >
-        <ShimmeringText text={title} enabled={shimmer} />
+        <ShimmeringText text={title} enabled={shimmer && isLoading} />
       </span>
     </div>
   );

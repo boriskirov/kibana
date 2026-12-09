@@ -206,8 +206,11 @@ export const ElasticMorphLoader: React.FC<ElasticMorphLoaderProps> = ({
     if (!wasLoadingRef.current) {
       return;
     }
-    wasLoadingRef.current = false;
-    const settledTimer = setTimeout(() => onSettledRef.current?.(), exitMs);
+    // Cleared on a strict-mode remount, so the flag stays set until the exit actually finishes.
+    const settledTimer = setTimeout(() => {
+      wasLoadingRef.current = false;
+      onSettledRef.current?.();
+    }, exitMs);
     return () => clearTimeout(settledTimer);
   }, [exitMs, isLoading]);
 

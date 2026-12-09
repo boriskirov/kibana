@@ -64,9 +64,7 @@ describe('AgentAvatarLoaderControl', () => {
     expect(within(avatarChoices).getByRole('radio', { name: 'Orbit ring' })).toBeChecked();
     expect(within(avatarChoices).getByRole('radio', { name: 'Pulse dots' })).toBeInTheDocument();
     expect(within(avatarChoices).getByRole('radio', { name: 'Dot morph' })).toBeInTheDocument();
-    expect(
-      within(panelChoices).queryByRole('radio', { name: 'Dot morph' })
-    ).not.toBeInTheDocument();
+    expect(within(panelChoices).getByRole('radio', { name: 'Dot morph' })).toBeInTheDocument();
     expect(within(avatarChoices).queryByRole('radio', { name: 'Scan' })).not.toBeInTheDocument();
     expect(
       within(panelChoices).queryByRole('radio', { name: 'Pulse dots' })
@@ -85,6 +83,11 @@ describe('AgentAvatarLoaderControl', () => {
     fireEvent.click(within(panelChoices).getByRole('radio', { name: 'Elastic logo' }));
 
     expect(getLoader('customPanel')).toBe('elastic');
+    expect(getLoader('agentAvatar')).toBe('elastic');
+
+    fireEvent.click(within(panelChoices).getByRole('radio', { name: 'Dot morph' }));
+
+    expect(getLoader('customPanel')).toBe('dotMorph');
     expect(getLoader('agentAvatar')).toBe('elastic');
   });
 

@@ -11,11 +11,12 @@ import { css } from '@emotion/react';
 import { i18n } from '@kbn/i18n';
 import type { AggregateQuery, Filter, Query, TimeRange, ProjectRouting } from '@kbn/es-query';
 import type { ESQLControlVariable } from '@kbn/esql-types';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { RequestAdapter } from '@kbn/inspector-plugin/common';
 import { useCustomContentHtml } from './use_custom_content_html';
 import { CustomContentEmptyPrompt } from './custom_content_empty_prompt';
 import { CustomContentGeneratingPrompt } from './custom_content_generating_prompt';
+import { useLoader } from './loaders/use_loader';
 import type { CustomContentRendererServices } from './types';
 import { CUSTOM_CONTENT_IFRAME_SANDBOX } from './constants';
 
@@ -92,6 +93,7 @@ export const CustomContentComponent = ({
   onGenerateWithChat,
 }: CustomContentComponentProps) => {
   const { euiTheme, colorMode } = useEuiTheme();
+  const panelLoader = useLoader('customPanel');
   const { html, isLoading, error, noContent } = useCustomContentHtml({
     services,
     embeddableId,
@@ -112,6 +114,22 @@ export const CustomContentComponent = ({
   });
 
   useEffect(() => onLoadingChange(isLoading), [isLoading, onLoadingChange]);
+
+  // Keep the overlay through the dots-to-logo morph after generation finishes.
+  const [trackedGenerating, setTrackedGenerating] = useState(isGenerating);
+  const [settlingMorph, setSettlingMorph] = useState(false);
+  if (trackedGenerating !== isGenerating) {
+    setTrackedGenerating(isGenerating);
+    if (isGenerating) {
+      setSettlingMorph(false);
+    } else if (panelLoader === 'dotMorph' && !error) {
+      setSettlingMorph(true);
+    }
+  }
+  if (settlingMorph && (panelLoader !== 'dotMorph' || error)) {
+    setSettlingMorph(false);
+  }
+  const showGeneratingPrompt = isGenerating || settlingMorph;
 
   const wrapperCss = useMemo(
     () =>
@@ -141,7 +159,7 @@ export const CustomContentComponent = ({
           {error}
         </KbnDangerCallout>
       )}
-      {!error && !isGenerating && noContent && !isLoading && previewHtml == null && (
+      {!error && !showGeneratingPrompt && noContent && !isLoading && previewHtml == null && (
         <CustomContentEmptyPrompt
           isAiAvailable={isAiAvailable}
           onGenerateWithChat={onGenerateWithChat}
@@ -165,7 +183,12 @@ export const CustomContentComponent = ({
           </div>
         )
       )}
-      {isGenerating && <CustomContentGeneratingPrompt />}
+      {showGeneratingPrompt && (
+        <CustomContentGeneratingPrompt
+          isLoading={isGenerating}
+          onSettled={() => setSettlingMorph(false)}
+        />
+      )}
       {isLoading && <EuiProgress size="xs" color="accent" position="absolute" />}
     </div>
   );

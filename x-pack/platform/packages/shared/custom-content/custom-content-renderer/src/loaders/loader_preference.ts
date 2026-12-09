@@ -23,7 +23,7 @@ export type LoaderId = (typeof LOADER_IDS)[number];
 /** Options shown for each scenario. */
 export const LOADER_IDS_BY_SCENARIO: Record<LoaderScenario, readonly LoaderId[]> = {
   agentAvatar: ['orbitRing', 'elastic', 'pulseDots', 'dotMorph'],
-  customPanel: ['orbitRing', 'elastic', 'scanDots'],
+  customPanel: ['orbitRing', 'elastic', 'scanDots', 'dotMorph'],
   workersRunning: ['orbitRing', 'elastic', 'pulseDots', 'scanDots'],
   nightshift: ['orbitRing', 'elastic', 'pulseDots', 'scanDots'],
 };
@@ -49,8 +49,10 @@ const isAvatarLoaderId = (
 ): value is 'orbitRing' | 'elastic' | 'pulseDots' | 'dotMorph' =>
   value === 'orbitRing' || value === 'elastic' || value === 'pulseDots' || value === 'dotMorph';
 
-const isPanelLoaderId = (value: unknown): value is 'orbitRing' | 'elastic' | 'scanDots' =>
-  value === 'orbitRing' || value === 'elastic' || value === 'scanDots';
+const isPanelLoaderId = (
+  value: unknown
+): value is 'orbitRing' | 'elastic' | 'scanDots' | 'dotMorph' =>
+  value === 'orbitRing' || value === 'elastic' || value === 'scanDots' || value === 'dotMorph';
 
 const isWorkersLoaderId = (
   value: unknown

@@ -49,13 +49,13 @@ describe('loader preference', () => {
     expect(getLoader('customPanel')).toBe('elastic');
   });
 
-  it('allows dot morph only for the agent avatar', () => {
+  it('allows dot morph for the agent avatar and the custom panel', () => {
     setLoader('agentAvatar', 'dotMorph');
     setLoader('customPanel', 'dotMorph');
     setLoader('workersRunning', 'dotMorph');
 
     expect(getLoader('agentAvatar')).toBe('dotMorph');
-    expect(getLoader('customPanel')).toBe('scanDots');
+    expect(getLoader('customPanel')).toBe('dotMorph');
     expect(getLoader('workersRunning')).toBe('pulseDots');
   });
 

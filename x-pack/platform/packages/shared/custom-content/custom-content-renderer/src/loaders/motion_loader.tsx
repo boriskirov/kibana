@@ -21,6 +21,12 @@ interface MotionLoaderProps {
   loaderId?: LoaderId;
   /** Defaults to the small avatar size. */
   size?: string | number;
+  /** Dot morph only. Width of the dot grid while loading. */
+  loadingSize?: number;
+  /** Dot morph only. `false` gathers the dots into the logo. */
+  isLoading?: boolean;
+  /** Dot morph only. Called once the dots have gathered into the logo. */
+  onSettled?: () => void;
   /** Names the progress indicator. Omit when `decorative` is set. */
   label?: string;
   /** Hides the graphic from assistive tech, for previews inside a named control. */
@@ -31,6 +37,9 @@ export const MotionLoader: React.FC<MotionLoaderProps> = ({
   scenario,
   loaderId: loaderIdProp,
   size,
+  loadingSize,
+  isLoading,
+  onSettled,
   label,
   decorative = false,
 }) => {
@@ -61,6 +70,9 @@ export const MotionLoader: React.FC<MotionLoaderProps> = ({
         return (
           <ElasticMorphLoader
             size={Number.isFinite(numericSize) ? numericSize : undefined}
+            loadingSize={loadingSize}
+            isLoading={isLoading}
+            onSettled={onSettled}
             label={progressLabel}
             decorative={decorative}
           />

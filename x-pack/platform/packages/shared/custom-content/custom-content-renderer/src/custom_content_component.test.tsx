@@ -6,11 +6,12 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { useCustomContentHtml } from './use_custom_content_html';
 import { RequestAdapter } from '@kbn/inspector-plugin/common';
 import { CustomContentComponent } from './custom_content_component';
 import { setCustomPanelShimmer } from './loaders/custom_panel_shimmer';
+import { setLoader } from './loaders/loader_preference';
 import type { CustomContentRendererServices } from './types';
 
 jest.mock('./use_custom_content_html', () => ({ useCustomContentHtml: jest.fn() }));
@@ -152,5 +153,37 @@ describe('CustomContentComponent', () => {
     render(<CustomContentComponent {...defaultProps} isGenerating />);
 
     expect(screen.getByText('Generating your panel...')).not.toHaveAttribute('data-text');
+  });
+
+  it('gathers the dot morph into the logo before revealing the finished panel', () => {
+    jest.useFakeTimers();
+    setLoader('customPanel', 'dotMorph');
+    const view = render(<CustomContentComponent {...defaultProps} isGenerating />);
+    try {
+      const { rerender } = view;
+
+      const morph = screen.getByTestId('elasticMorphLoader');
+      expect(morph).toHaveAttribute('data-state', 'thinking');
+      expect(morph).toHaveAttribute('data-size', '16');
+
+      rerender(<CustomContentComponent {...defaultProps} isGenerating={false} />);
+
+      expect(screen.getByTestId('customContentGeneratingPrompt')).toBeInTheDocument();
+      const settling = screen.getByTestId('elasticMorphLoader');
+      expect(settling).toHaveAttribute('data-state', 'idle');
+      expect(settling).toHaveAttribute('data-size', '24');
+      expect(screen.getByText('Generating your panel...')).not.toHaveAttribute('data-text');
+
+      act(() => {
+        jest.advanceTimersByTime(2000);
+      });
+
+      expect(screen.queryByTestId('customContentGeneratingPrompt')).not.toBeInTheDocument();
+      expect(screen.getByTitle('Custom panel')).toBeInTheDocument();
+    } finally {
+      view.unmount();
+      setLoader('customPanel', 'scanDots');
+      jest.useRealTimers();
+    }
   });
 });
